@@ -23,8 +23,6 @@
 
 package de.betoffice.web.userprofile;
 
-import java.util.Optional;
-
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -44,6 +42,8 @@ import de.betoffice.storage.user.entity.UserEntity;
 import de.betoffice.storage.user.entity.UserProfileDto;
 import de.betoffice.storage.user.entity.UserProfileDtoMapper;
 import de.betoffice.validation.ServiceResult;
+import de.betoffice.validation.ValidationMessage;
+import de.betoffice.validation.ValidationMessage.MessageType;
 import de.betoffice.web.BetofficeHttpConsts;
 import de.betoffice.web.ResponseEntityBuilder;
 import de.betoffice.web.RestResult;
@@ -107,21 +107,20 @@ public class UserProfileController {
     @Secured({ "ROLE_TIPPER", "ROLE_ADMIN" })
     @PostMapping(value = "/profile/{nickname}/confirm-update/{changeToken}", headers = {
             "Content-type=text/plain" })
-    public ResponseEntity<RestResult<UserProfileDto>> confirmUpdateProfile(@PathVariable("nickname") String nickname,
+    public ResponseEntity<UserProfileDto> confirmUpdateProfile(@PathVariable("nickname") String nickname,
             @PathVariable("changeToken") String changeToken, @RequestBody String changeTokenAsBody,
             @RequestHeader(BetofficeHttpConsts.HTTP_HEADER_BETOFFICE_TOKEN) String headerToken,
             @RequestHeader(BetofficeHttpConsts.HTTP_HEADER_BETOFFICE_NICKNAME) String headerNickname) {
 
-        final Optional<UserEntity> optionalUser = userService.findUserByChangeToken(changeToken);
-        if (optionalUser.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-        final UserEntity user = optionalUser.get();
         final ServiceResult<UserEntity> confirmMailAddressChangeServiceResult = userService
-                .confirmMailAddressChange(user.getNickname(), changeToken);
+                .findUserByChangeToken(changeToken)
+                .map(user -> userService.confirmMailAddressChange(user.getNickname(), changeToken))
+                .orElseGet(() -> ServiceResult.failure(
+                        ValidationMessage.error(MessageType.USER_NOT_FOUND, nickname)));
 
-        return ResponseEntity.ofNullable(RestResult.of(
-                confirmMailAddressChangeServiceResult, UserProfileDtoMapper::map));
+        return RestResult
+                .of(confirmMailAddressChangeServiceResult, UserProfileDtoMapper::map)
+                .toResponseEntity();
     }
 
     @Secured({ "ROLE_TIPPER", "ROLE_ADMIN" })

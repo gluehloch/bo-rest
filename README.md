@@ -22,8 +22,9 @@ curl -X 'GET' \
   'http://127.0.0.1:8080/api/user/andre.winkler%40web.de/messages/inbox' \
   -H 'accept: application/json'
 ```
+
 Output
-```
+```json
 [
   {
     "uid": "1",

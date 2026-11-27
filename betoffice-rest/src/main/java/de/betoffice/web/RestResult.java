@@ -7,6 +7,11 @@ import org.springframework.http.ResponseEntity;
 import de.betoffice.validation.ServiceResult;
 import de.betoffice.validation.ValidationMessages;
 
+/**
+ * Erstellt aus einem ServiceResult ein RestResult, das dann in einen ResponseEntity umgewandelt werden kann.
+ * 
+ * @param <T>
+ */
 public class RestResult<T> {
     private final boolean successful;
     private final T result;
@@ -28,19 +33,11 @@ public class RestResult<T> {
         this.successful = successful;
     }
 
-    public T getResult() {
-        return result;
-    }
-
-    public ValidationMessages getMessages() {
-        return messages;
-    }
-
-    public ResponseEntity<RestResult<T>> toResponseEntity() {
+    public ResponseEntity<T> toResponseEntity() {
         if (successful) {
-            return ResponseEntity.ok(this);
+            return ResponseEntity.ok(result);
         } else {
-            return ResponseEntity.badRequest().body(this);
+            return ResponseEntity.of(ResponseEntityBuilder.toProblemDetail(messages)).build();
         }
     }
 }

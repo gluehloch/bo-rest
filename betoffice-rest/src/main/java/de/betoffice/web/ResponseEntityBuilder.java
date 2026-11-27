@@ -33,11 +33,27 @@ public class ResponseEntityBuilder {
     }
 
     public static ProblemDetail toProblemDetail(ValidationMessages messages) {
-        ProblemDetail pd = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+        ProblemDetail pd = ProblemDetail.forStatus(toHttpStatus(messages));
         pd.setTitle("Validation failed");
         pd.setDetail("One or more validation errors occurred.");
         pd.setProperties(toProblemDetails(toMap(messages)));
         return pd;
+    }
+
+    private static HttpStatus toHttpStatus(final ValidationMessages messages) {
+        if (messages == null) {
+            return HttpStatus.BAD_REQUEST;
+        }
+
+        final boolean hasNotFoundType = messages.getMessages().stream()
+                .map(ValidationMessage::getMessageType)
+                .map(MessageType::name)
+                .anyMatch(name -> name.endsWith("_NOT_FOUND"));
+        if (hasNotFoundType) {
+            return HttpStatus.NOT_FOUND;
+        }
+
+        return HttpStatus.BAD_REQUEST;
     }
 
     public static <T> ResponseEntity<T> toResponseEntity(ServiceResult<T> serviceResult) {
