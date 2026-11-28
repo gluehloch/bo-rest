@@ -23,6 +23,8 @@
 
 package de.betoffice.web.userprofile;
 
+import java.util.Optional;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -38,6 +40,7 @@ import org.springframework.web.bind.annotation.RestController;
 import de.betoffice.service.UserService;
 import de.betoffice.service.request.UserUpdateCommand;
 import de.betoffice.storage.user.entity.Nickname;
+import de.betoffice.storage.user.entity.UserChangeTokenDto;
 import de.betoffice.storage.user.entity.UserEntity;
 import de.betoffice.storage.user.entity.UserProfileDto;
 import de.betoffice.storage.user.entity.UserProfileDtoMapper;
@@ -112,9 +115,15 @@ public class UserProfileController {
             @RequestHeader(BetofficeHttpConsts.HTTP_HEADER_BETOFFICE_TOKEN) String headerToken,
             @RequestHeader(BetofficeHttpConsts.HTTP_HEADER_BETOFFICE_NICKNAME) String headerNickname) {
 
-        final ServiceResult<UserEntity> confirmMailAddressChangeServiceResult = userService
+        ServiceResult<UserChangeTokenDto> userByChangeToken = userService.findUserByChangeToken(changeToken);
+        Optional<ServiceResult<UserEntity>> map = userByChangeToken.map(ue -> {
+            return userService.confirmMailAddressChange(ue.nickname(), ue.changeToken());
+        });
+
+        
+        final ServiceResult<UserProfileDto> confirmMailAddressChangeServiceResult = userService
                 .findUserByChangeToken(changeToken)
-                .map(user -> userService.confirmMailAddressChange(user.getNickname(), changeToken))
+                .map(user -> userService.confirmMailAddressChange(user.nickname(), user.changeToken()))
                 .orElseGet(() -> ServiceResult.failure(
                         ValidationMessage.error(MessageType.USER_NOT_FOUND, nickname)));
 
