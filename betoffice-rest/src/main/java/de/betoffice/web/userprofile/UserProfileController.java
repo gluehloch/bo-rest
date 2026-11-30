@@ -41,7 +41,6 @@ import de.betoffice.service.UserService;
 import de.betoffice.service.request.UserUpdateCommand;
 import de.betoffice.storage.user.entity.Nickname;
 import de.betoffice.storage.user.entity.UserChangeTokenDto;
-import de.betoffice.storage.user.entity.UserEntity;
 import de.betoffice.storage.user.entity.UserProfileDto;
 import de.betoffice.storage.user.entity.UserProfileDtoMapper;
 import de.betoffice.validation.ServiceResult;
@@ -72,8 +71,7 @@ public class UserProfileController {
 
         // TODO Session nickname == #nickname
 
-        return ResponseEntity
-                .of(userService.findUser(Nickname.of(nickname)).map(UserProfileDtoMapper::map));
+        return ResponseEntity.of(userService.findUser(Nickname.of(nickname)));
     }
 
     @Secured({ "ROLE_TIPPER", "ROLE_ADMIN" })
@@ -103,8 +101,7 @@ public class UserProfileController {
             @RequestHeader(BetofficeHttpConsts.HTTP_HEADER_BETOFFICE_TOKEN) String headerToken,
             @RequestHeader(BetofficeHttpConsts.HTTP_HEADER_BETOFFICE_NICKNAME) String headerNickname) {
 
-        return ResponseEntity.of(UserProfileDtoMapper.map(
-                userService.resubmitConfirmationMail(Nickname.of(nickname))));
+        return ResponseEntity.of(userService.resubmitConfirmationMail(Nickname.of(nickname)));
     }
 
     @Secured({ "ROLE_TIPPER", "ROLE_ADMIN" })
@@ -115,21 +112,19 @@ public class UserProfileController {
             @RequestHeader(BetofficeHttpConsts.HTTP_HEADER_BETOFFICE_TOKEN) String headerToken,
             @RequestHeader(BetofficeHttpConsts.HTTP_HEADER_BETOFFICE_NICKNAME) String headerNickname) {
 
-        ServiceResult<UserChangeTokenDto> userByChangeToken = userService.findUserByChangeToken(changeToken);
-        Optional<ServiceResult<UserEntity>> map = userByChangeToken.map(ue -> {
-            return userService.confirmMailAddressChange(ue.nickname(), ue.changeToken());
+        final ServiceResult<UserChangeTokenDto> userByChangeToken = userService.findUserByChangeToken(changeToken);
+
+        final Optional<ServiceResult<UserProfileDto>> map = userByChangeToken.map(ue -> {
+            return userService.confirmMailAddressChange(ue);
         });
 
-        
         final ServiceResult<UserProfileDto> confirmMailAddressChangeServiceResult = userService
                 .findUserByChangeToken(changeToken)
                 .map(user -> userService.confirmMailAddressChange(user.nickname(), user.changeToken()))
                 .orElseGet(() -> ServiceResult.failure(
                         ValidationMessage.error(MessageType.USER_NOT_FOUND, nickname)));
 
-        return RestResult
-                .of(confirmMailAddressChangeServiceResult, UserProfileDtoMapper::map)
-                .toResponseEntity();
+        return RestResult.of(confirmMailAddressChangeServiceResult).toResponseEntity();
     }
 
     @Secured({ "ROLE_TIPPER", "ROLE_ADMIN" })

@@ -228,7 +228,7 @@ public class AdminService {
     // -- user administration -------------------------------------------------
 
     public PartyDto findUser(long userId) {
-        UserEntity user = userService.findUser(userId);
+        UserProfileDto user = userService.findUser(userId);
         return PartyDtoMapper.map(user, new PartyDto());
     }
 
