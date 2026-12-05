@@ -17,6 +17,14 @@ public class RestResult<T> {
     private final T result;
     private final ValidationMessages messages;
 
+    public static <T> RestResult<T> of(final ServiceResult<T> serviceResult) {
+        if (serviceResult.isSuccessful()) {
+            return new RestResult<T>(serviceResult.result().orElseThrow(), serviceResult.messages(), true);
+        } else {
+            return new RestResult<T>(null, serviceResult.messages(), false);
+        }
+    }
+
     public static <T, R> RestResult<T> of(final ServiceResult<R> serviceResult, final Function<R, T> mapper) {
         if (serviceResult.isSuccessful()) {
             final R resultObject = serviceResult.result().get();

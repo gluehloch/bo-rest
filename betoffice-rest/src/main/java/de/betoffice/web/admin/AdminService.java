@@ -70,7 +70,6 @@ import de.betoffice.storage.team.entity.TeamEntity;
 import de.betoffice.storage.time.DateTimeProvider;
 import de.betoffice.storage.user.PartyDto;
 import de.betoffice.storage.user.entity.Nickname;
-import de.betoffice.storage.user.entity.PartyDtoMapper;
 import de.betoffice.storage.user.entity.UserEntity;
 import de.betoffice.storage.user.entity.UserProfileDto;
 import de.betoffice.validation.ServiceResult;
@@ -227,13 +226,12 @@ public class AdminService {
 
     // -- user administration -------------------------------------------------
 
-    public PartyDto findUser(long userId) {
-        UserProfileDto user = userService.findUser(userId);
-        return PartyDtoMapper.map(user, new PartyDto());
+    public UserProfileDto findUser(long userId) {
+        return userService.findUser(userId);
     }
 
-    public List<PartyDto> findUsers() {
-        return PartyDtoMapper.map(userService.findAllUsers());
+    public List<UserProfileDto> findUsers() {
+        return userService.findAllUsers();
     }
 
     @Transactional
@@ -344,9 +342,13 @@ public class AdminService {
         SeasonEntity season = seasonManagerService.findSeasonById(seasonId);
         CommunityReference defaultPlayerGroup = CommunityService.defaultPlayerGroup(season.getReference());
         Set<UserEntity> activatedUsers = communityService.findMembers(defaultPlayerGroup);
-        List<UserEntity> users = userService.findAllUsers();
-        users.removeAll(activatedUsers);
-        return SeasonMemberDtoMapper.map(users);
+        List<UserProfileDto> users = userService.findAllUsers();
+
+        List<UserProfileDto> unlistedUsers = users.stream()
+                .filter(u -> activatedUsers.stream().noneMatch(ue -> ue.getNickname().equals(u.getNickname())))
+                .toList();
+
+        return SeasonMemberDtoMapper.map(unlistedUsers);
     }
 
     /**

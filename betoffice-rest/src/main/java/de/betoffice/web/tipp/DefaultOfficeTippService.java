@@ -45,7 +45,7 @@ import de.betoffice.storage.tip.GameTippEntity;
 import de.betoffice.storage.tip.TippDto;
 import de.betoffice.storage.tip.TippDto.GameTippDto;
 import de.betoffice.storage.user.entity.Nickname;
-import de.betoffice.storage.user.entity.UserEntity;
+import de.betoffice.storage.user.entity.UserProfileDto;
 
 @Service
 @Transactional(readOnly = true)
@@ -93,7 +93,7 @@ public class DefaultOfficeTippService implements OfficeTippService {
 
     @Override
     public RoundDto findTipp(Long roundId, String nickName) {
-        Optional<UserEntity> user = userService.findUser(Nickname.of(nickName));
+        final Optional<UserProfileDto> user = userService.findUser(Nickname.of(nickName));
 
         if (!user.isPresent()) {
             return null;
@@ -109,13 +109,12 @@ public class DefaultOfficeTippService implements OfficeTippService {
         //
 
         RoundDto roundJson = null;
-        Optional<GameListEntity> round = seasonManagerService.findRoundGames(roundId);
+        final Optional<GameListEntity> round = seasonManagerService.findRoundGames(roundId);
         if (round.isPresent()) {
-            List<GameTippEntity> roundTipps = tippService.findTipps(round.get(), user.get());
-            Optional<GameListEntity> nextNextRound = seasonManagerService.findNextRound(roundId);
+            final List<GameTippEntity> roundTipps = tippService.findTipps(round.get(), user.get().toNickname());
+            final Optional<GameListEntity> nextNextRound = seasonManagerService.findNextRound(roundId);
 
-            DtoAssembler jsonAssembler = new DtoAssembler();
-
+            final DtoAssembler jsonAssembler = new DtoAssembler();
             if (roundTipps.isEmpty()) {
                 roundJson = jsonAssembler.build(round.get())
                         .lastRound(!nextNextRound.isPresent())
