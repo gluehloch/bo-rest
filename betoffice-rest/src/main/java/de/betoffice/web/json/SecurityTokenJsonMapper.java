@@ -35,7 +35,7 @@ public class SecurityTokenJsonMapper {
 
     public static SecurityTokenJson map(SecurityToken securityToken, SecurityTokenJson securityTokenJson) {
         securityTokenJson.setLoginTime(securityToken.getLoginTime());
-        securityTokenJson.setNickname(securityToken.getUser().getNickname().value());
+        securityTokenJson.setNickname(securityToken.getUser().getNickname());
 
         if (securityToken.getRoleTypes().contains(RoleType.ADMIN)) {
             securityTokenJson.setRole(RoleType.ADMIN.name());

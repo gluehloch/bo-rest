@@ -23,6 +23,7 @@
 
 package de.betoffice.web.auth;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.slf4j.Logger;
@@ -35,7 +36,7 @@ import de.betoffice.service.SecurityToken;
 import de.betoffice.service.UserService;
 import de.betoffice.storage.time.DateTimeProvider;
 import de.betoffice.storage.user.entity.Nickname;
-import de.betoffice.storage.user.entity.UserEntity;
+import de.betoffice.storage.user.entity.UserProfileDto;
 import de.betoffice.web.json.SecurityTokenJson;
 import de.betoffice.web.json.SecurityTokenJsonMapper;
 
@@ -81,9 +82,11 @@ public class DefaultBetofficeAuthenticationService implements BetofficeAuthentic
 
     @Override
     public SecurityTokenJson logout(String nickname, String token) {
-        Optional<UserEntity> user = userService.findUser(Nickname.of(nickname));
+        Optional<UserProfileDto> user = userService.findUser(Nickname.of(nickname));
         SecurityToken securityToken = new SecurityToken(
-                token, user.get(), user.get().getRoleTypes(),
+                token, 
+                user.orElseThrow(),
+                List.of(),
                 dateTimeProvider.currentDateTime());
         authService.logout(token);
 
