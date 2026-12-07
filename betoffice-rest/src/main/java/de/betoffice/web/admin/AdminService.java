@@ -25,13 +25,14 @@ package de.betoffice.web.admin;
 
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -61,7 +62,6 @@ import de.betoffice.storage.season.entity.GroupEntity;
 import de.betoffice.storage.season.entity.SeasonDtoMapper;
 import de.betoffice.storage.season.entity.SeasonEntity;
 import de.betoffice.storage.season.entity.SeasonMemberDto;
-import de.betoffice.storage.season.entity.SeasonMemberDtoMapper;
 import de.betoffice.storage.session.entity.SessionEntity;
 import de.betoffice.storage.team.TeamDto;
 import de.betoffice.storage.team.TeamType;
@@ -70,7 +70,6 @@ import de.betoffice.storage.team.entity.TeamEntity;
 import de.betoffice.storage.time.DateTimeProvider;
 import de.betoffice.storage.user.PartyDto;
 import de.betoffice.storage.user.entity.Nickname;
-import de.betoffice.storage.user.entity.UserEntity;
 import de.betoffice.storage.user.entity.UserProfileDto;
 import de.betoffice.validation.ServiceResult;
 import de.betoffice.validation.ValidationMessage;
@@ -338,17 +337,17 @@ public class AdminService {
      * @param  seasonId the season id
      * @return          a list of potential season members
      */
-    public List<SeasonMemberDto> findPotentialSeasonMembers(long seasonId) {
+    public List<UserProfileDto> findPotentialSeasonMembers(long seasonId) {
         SeasonEntity season = seasonManagerService.findSeasonById(seasonId);
         CommunityReference defaultPlayerGroup = CommunityService.defaultPlayerGroup(season.getReference());
-        Set<UserEntity> activatedUsers = communityService.findMembers(defaultPlayerGroup);
+        Set<UserProfileDto> activatedUsers = communityService.findMembers(defaultPlayerGroup);
         List<UserProfileDto> users = userService.findAllUsers();
 
         List<UserProfileDto> unlistedUsers = users.stream()
                 .filter(u -> activatedUsers.stream().noneMatch(ue -> ue.getNickname().equals(u.getNickname())))
                 .toList();
 
-        return SeasonMemberDtoMapper.map(unlistedUsers);
+        return unlistedUsers;
     }
 
     /**
@@ -357,46 +356,40 @@ public class AdminService {
      * @param  seasonId the season id
      * @return          a list of potential season members
      */
-    public List<SeasonMemberDto> findAllSeasonMembers(long seasonId) {
+    public List<UserProfileDto> findAllSeasonMembers(long seasonId) {
         SeasonEntity season = seasonManagerService.findSeasonById(seasonId);
         CommunityReference defaultPlayerGroup = CommunityService.defaultPlayerGroup(season.getReference());
-        Set<UserEntity> activatedUsers = communityService.findMembers(defaultPlayerGroup);
-        return SeasonMemberDtoMapper.map(activatedUsers);
+        Page<UserProfileDto> activatedUsers = communityService.findPotentialCommunityMembers(defaultPlayerGroup, null);
+
+        return activatedUsers.stream().toList();
     }
 
     @Transactional
-    public List<SeasonMemberDto> addSeasonMembers(long seasonId, List<SeasonMemberDto> seasonMembers) {
-        List<UserEntity> users = findUsers(seasonMembers);
+    public List<UserProfileDto> addSeasonMembers(long seasonId, List<SeasonMemberDto> seasonMembers) {
         SeasonEntity season = seasonManagerService.findSeasonById(seasonId);
         CommunityReference defaultPlayerGroup = CommunityService.defaultPlayerGroup(season.getReference());
 
-        Set<Nickname> nicknames = new HashSet<>(users.stream().map(UserEntity::getNickname).toList());
+        Set<Nickname> nicknames = seasonMembers.stream()
+                .map(u -> Nickname.of(u.getNickname()))
+                .collect(Collectors.toSet());
         communityService.addMembers(defaultPlayerGroup, nicknames);
 
         return findAllSeasonMembers(seasonId);
     }
 
     @Transactional
-    public List<SeasonMemberDto> removeSeasonMembers(long seasonId, List<SeasonMemberDto> seasonMembers) {
+    public List<UserProfileDto> removeSeasonMembers(long seasonId, List<SeasonMemberDto> seasonMembers) {
         SeasonEntity season = seasonManagerService.findSeasonById(seasonId);
         CommunityReference defaultPlayerGroup = CommunityService.defaultPlayerGroup(season.getReference());
 
-        Set<Nickname> nicknames = new HashSet<>(
-                seasonMembers.stream().map(sm -> Nickname.of(sm.getNickname())).toList());
+        Set<Nickname> nicknames = seasonMembers.stream()
+                .map(u -> Nickname.of(u.getNickname()))
+                .collect(Collectors.toSet());
         communityService.removeMembers(defaultPlayerGroup, nicknames);
 
         return findAllSeasonMembers(seasonId);
     }
-
-    private List<UserEntity> findUsers(List<SeasonMemberDto> seasonMembers) {
-        List<UserEntity> users = new ArrayList<>();
-        for (SeasonMemberDto member : seasonMembers) {
-            UserEntity user = userService.findUser(member.getId());
-            users.add(user);
-        }
-        return users;
-    }
-
+    
     public List<GroupTypeDto> findGroupTypes() {
         return GroupTypeDtoMapper.map(masterDataManagerService.findAllGroupTypes());
     }

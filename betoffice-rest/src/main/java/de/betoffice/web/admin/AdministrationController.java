@@ -378,18 +378,18 @@ public class AdministrationController {
     // -- user/season administration ------------------------------------------
 
     @GetMapping(value = "/season/{seasonId}/potentialuser", headers = { "Content-type=application/json" })
-    public List<SeasonMemberDto> listPotentialUsers(@PathVariable("seasonId") Long seasonId) {
+    public List<UserProfileDto> listPotentialUsers(@PathVariable("seasonId") Long seasonId) {
         return betofficeAdminService.findPotentialSeasonMembers(seasonId);
     }
 
     @GetMapping(value = "/season/{seasonId}/user", headers = { "Content-type=application/json" })
-    public List<SeasonMemberDto> listUsers(@PathVariable("seasonId") Long seasonId) {
+    public List<UserProfileDto> listUsers(@PathVariable("seasonId") Long seasonId) {
         return betofficeAdminService.findAllSeasonMembers(seasonId);
     }
 
     @PreAuthorize("@authService.isAdminSession(#token)")
     @PostMapping(value = "/season/{seasonId}/user/add", headers = { "Content-type=application/json" })
-    public List<SeasonMemberDto> addUsers(@PathVariable("seasonId") Long seasonId,
+    public List<UserProfileDto> addUsers(@PathVariable("seasonId") Long seasonId,
             @RequestBody List<SeasonMemberDto> members,
             @RequestHeader(BetofficeHttpConsts.HTTP_HEADER_BETOFFICE_TOKEN) String token,
             @RequestHeader(BetofficeHttpConsts.HTTP_HEADER_BETOFFICE_NICKNAME) String nickname) {
@@ -400,7 +400,7 @@ public class AdministrationController {
 
     @PreAuthorize("@authService.isAdminSession(#token)")
     @PostMapping(value = "/season/{seasonId}/user/remove", headers = { "Content-type=application/json" })
-    public List<SeasonMemberDto> removeUsers(@PathVariable("seasonId") Long seasonId,
+    public List<UserProfileDto> removeUsers(@PathVariable("seasonId") Long seasonId,
             @RequestBody List<SeasonMemberDto> members,
             @RequestHeader(BetofficeHttpConsts.HTTP_HEADER_BETOFFICE_TOKEN) String token,
             @RequestHeader(BetofficeHttpConsts.HTTP_HEADER_BETOFFICE_NICKNAME) String nickname) {
