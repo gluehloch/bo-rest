@@ -21,11 +21,10 @@
  * Place, Suite 330, Boston, MA 02111-1307 USA
  */
 
-package de.betoffice.web.json.builder;
+package de.betoffice.web.json;
 
 import de.betoffice.service.SecurityToken;
 import de.betoffice.storage.user.RoleType;
-import de.betoffice.web.json.SecurityTokenJson;
 
 /**
  * Map a {@link SecurityToken} to {@link SecurityTokenJson}.
@@ -36,7 +35,7 @@ public class SecurityTokenJsonMapper {
 
     public static SecurityTokenJson map(SecurityToken securityToken, SecurityTokenJson securityTokenJson) {
         securityTokenJson.setLoginTime(securityToken.getLoginTime());
-        securityTokenJson.setNickname(securityToken.getUser().getNickname().value());
+        securityTokenJson.setNickname(securityToken.getUser().getNickname());
 
         if (securityToken.getRoleTypes().contains(RoleType.ADMIN)) {
             securityTokenJson.setRole(RoleType.ADMIN.name());

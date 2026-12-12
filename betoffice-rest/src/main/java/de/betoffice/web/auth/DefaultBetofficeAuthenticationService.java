@@ -23,6 +23,7 @@
 
 package de.betoffice.web.auth;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.slf4j.Logger;
@@ -31,13 +32,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import de.betoffice.service.AuthService;
-import de.betoffice.service.CommunityService;
 import de.betoffice.service.SecurityToken;
+import de.betoffice.service.UserService;
 import de.betoffice.storage.time.DateTimeProvider;
 import de.betoffice.storage.user.entity.Nickname;
-import de.betoffice.storage.user.entity.User;
-import de.betoffice.web.json.JsonBuilder;
+import de.betoffice.storage.user.entity.UserProfileDto;
 import de.betoffice.web.json.SecurityTokenJson;
+import de.betoffice.web.json.SecurityTokenJsonMapper;
 
 @Component
 public class DefaultBetofficeAuthenticationService implements BetofficeAuthenticationService {
@@ -51,7 +52,7 @@ public class DefaultBetofficeAuthenticationService implements BetofficeAuthentic
     private AuthService authService;
 
     @Autowired
-    private CommunityService communityService;
+    private UserService userService;
 
     @Override
     public SecurityTokenJson login(String user, String password, String sessionId, String address, String browserId) {
@@ -71,7 +72,7 @@ public class DefaultBetofficeAuthenticationService implements BetofficeAuthentic
             stj.setRole("no_authorization");
             stj.setToken("no_authorization");
         } else {
-            stj = JsonBuilder.toJson(securityToken);
+            stj = toJson(securityToken);
             if (LOG.isInfoEnabled()) {
                 LOG.info("Login successful: user=[{}], token=[{}]", user, stj);
             }
@@ -81,13 +82,19 @@ public class DefaultBetofficeAuthenticationService implements BetofficeAuthentic
 
     @Override
     public SecurityTokenJson logout(String nickname, String token) {
-        Optional<User> user = communityService.findUser(Nickname.of(nickname));
+        Optional<UserProfileDto> user = userService.findUser(Nickname.of(nickname));
         SecurityToken securityToken = new SecurityToken(
-                token, user.get(), user.get().getRoleTypes(),
+                token, 
+                user.orElseThrow(),
+                List.of(),
                 dateTimeProvider.currentDateTime());
         authService.logout(token);
 
-        return JsonBuilder.toJson(securityToken);
+        return toJson(securityToken);
+    }
+
+    public static SecurityTokenJson toJson(SecurityToken securityToken) {
+        return SecurityTokenJsonMapper.map(securityToken, new SecurityTokenJson());
     }
 
 }

@@ -1,7 +1,7 @@
 /*
  * ============================================================================
  * Project betoffice-jweb
- * Copyright (c) 2000-2023 by Andre Winkler. All rights reserved.
+ * Copyright (c) 2000-2026 by Andre Winkler. All rights reserved.
  * ============================================================================
  *          GNU GENERAL PUBLIC LICENSE
  *  TERMS AND CONDITIONS FOR COPYING, DISTRIBUTION AND MODIFICATION
@@ -60,7 +60,7 @@ import de.betoffice.service.AuthService;
 import de.betoffice.storage.user.RoleType;
 import de.betoffice.storage.user.UserDao;
 import de.betoffice.storage.user.entity.Nickname;
-import de.betoffice.storage.user.entity.User;
+import de.betoffice.storage.user.entity.UserEntity;
 import de.betoffice.web.BetofficeUrlPath;
 
 /**
@@ -117,26 +117,21 @@ public class WebSecurityConfig {
                 .requestMatchers(HttpMethod.POST,
                         BetofficeUrlPath.URL_AUTHENTICATION + BetofficeUrlPath.URL_AUTHENTICATION_LOGOUT)
                 .authenticated()
+
                 // Send tipp form
-                .requestMatchers(HttpMethod.POST, BetofficeUrlPath.URL_OFFICE + "/tipp/submit")
-                .hasRole("TIPPER")
+                .requestMatchers(HttpMethod.POST, BetofficeUrlPath.URL_OFFICE + "/tipp/submit").hasRole("TIPPER")
+
                 // user profile update
-                .requestMatchers(HttpMethod.GET, BetofficeUrlPath.URL_OFFICE + "/profile/**")
-                .hasRole("TIPPER")
-                .requestMatchers(HttpMethod.PUT, BetofficeUrlPath.URL_OFFICE + "/profile/**")
-                .hasRole("TIPPER")
-                .requestMatchers(HttpMethod.POST, BetofficeUrlPath.URL_OFFICE + "/profile/**")
-                .hasRole("TIPPER")
+                .requestMatchers(HttpMethod.GET, BetofficeUrlPath.URL_OFFICE + "/profile/**").hasRole("TIPPER")
+                .requestMatchers(HttpMethod.PUT, BetofficeUrlPath.URL_OFFICE + "/profile/**").hasRole("TIPPER")
+                .requestMatchers(HttpMethod.POST, BetofficeUrlPath.URL_OFFICE + "/profile/**").hasRole("TIPPER")
 
                 // Community Administration
-                .requestMatchers(HttpMethod.GET, BetofficeUrlPath.URL_COMMUNITY_ADMIN + "/**")
-                .hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PUT, BetofficeUrlPath.URL_COMMUNITY_ADMIN + "/**")
-                .hasRole("ADMIN")
-                .requestMatchers(HttpMethod.POST, BetofficeUrlPath.URL_COMMUNITY_ADMIN + "/**")
-                .hasRole("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, BetofficeUrlPath.URL_COMMUNITY_ADMIN + "/**")
-                .hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, BetofficeUrlPath.URL_COMMUNITY_ADMIN + "/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, BetofficeUrlPath.URL_COMMUNITY_ADMIN + "/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, BetofficeUrlPath.URL_COMMUNITY_ADMIN + "/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, BetofficeUrlPath.URL_COMMUNITY_ADMIN + "/**").hasRole("ADMIN")
+
                 // Administration
                 .requestMatchers(HttpMethod.GET, BetofficeUrlPath.URL_ADMIM + "/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT, BetofficeUrlPath.URL_ADMIM + "/**").hasRole("ADMIN")
@@ -190,7 +185,7 @@ class BetofficeUserAccountDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        User user = userDao.findByNickname(Nickname.of(username))
+        UserEntity user = userDao.findByNickname(Nickname.of(username))
                 .orElseThrow(() -> new UsernameNotFoundException("Unknown nickname: " + username));
 
         return new BetofficeUserDetails(user, user.getRoleTypes());
@@ -202,10 +197,10 @@ class BetofficeUserDetails implements UserDetails {
 
     private static final long serialVersionUID = 1L;
 
-    private final User user;
+    private final UserEntity user;
     private final List<SimpleGrantedAuthority> authorities;
 
-    BetofficeUserDetails(User user, List<RoleType> roleTypes) {
+    BetofficeUserDetails(UserEntity user, List<RoleType> roleTypes) {
         this.user = user;
         this.authorities = roleTypes.stream().map(RoleType::name).map(SimpleGrantedAuthority::new)
                 .collect(Collectors.toList());
