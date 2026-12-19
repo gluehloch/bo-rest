@@ -18,7 +18,7 @@
     <properties>
         <betoffice.openligadb.version>3.3.0-SNAPSHOT</betoffice.openligadb.version>
         <betoffice.storage.version>3.3.0-SNAPSHOT</betoffice.storage.version>
-        <betoffice.testutils.version>1.4.2-SNAPSHOT</betoffice.testutils.version>
+        <betoffice.testutils.version>1.4.3-SNAPSHOT</betoffice.testutils.version>
     </properties>
 
     <modules>
