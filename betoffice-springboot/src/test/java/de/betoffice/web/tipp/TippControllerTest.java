@@ -83,13 +83,12 @@ import de.betoffice.storage.team.entity.TeamEntity;
 import de.betoffice.storage.tip.GameTippEntity;
 import de.betoffice.storage.user.entity.Nickname;
 import de.betoffice.storage.user.entity.UserEntity;
+import de.betoffice.storage.user.entity.UserProfileDto;
 import de.betoffice.web.BetofficeHttpConsts;
 import de.betoffice.web.auth.AuthenticationForm;
-import de.betoffice.web.auth.BetofficeAuthenticationService;
 import de.betoffice.web.auth.LogoutFormData;
 import de.betoffice.web.boot.BetofficeBootApplication;
 import de.betoffice.web.json.SecurityTokenJson;
-import de.betoffice.web.season.BetofficeService;
 import de.betoffice.web.security.SecurityConstants;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.ObjectWriter;
@@ -118,15 +117,6 @@ class TippControllerTest {
 
     @Autowired
     private MockMvcTester mockMvcTester;
-
-    @Autowired
-    private OfficeTippService officeTippService;
-
-    @Autowired
-    private BetofficeService betofficeService;
-
-    @Autowired
-    private BetofficeAuthenticationService betofficeAuthenticationService;
 
     @Autowired
     private MasterDataManagerService masterDataManagerService;
@@ -208,8 +198,8 @@ class TippControllerTest {
         // Tippabgabe erfolgt (weit) nach Spielstart (also heute). Es wird ein leerer
         // Tipp mit zurueck gegeben (Der Nickname wird vom Server NICHT gesetzt!).
         //
-        UserEntity user = userService.findUser(Nickname.of(NICKNAME)).orElseThrow();
-        List<GameTippEntity> expectedTipps = seasonManagerService.findTipps(data.round, user);
+        UserProfileDto user = userService.findUser(Nickname.of(NICKNAME)).orElseThrow();
+        List<GameTippEntity> expectedTipps = seasonManagerService.findTipps(data.round, user.toNickname());
         assertThat(expectedTipps).hasSize(0);
 
         SubmitTippRoundRequest tipp = new SubmitTippRoundRequest();
@@ -249,7 +239,7 @@ class TippControllerTest {
 
         seasonManagerService.findTippsByMatch(data.luebeckVsRwe);
 
-        List<GameTippEntity> tipps = seasonManagerService.findTipps(data.round, user);
+        List<GameTippEntity> tipps = seasonManagerService.findTipps(data.round, user.toNickname());
         assertThat(tipps).hasSize(0);
 
         logout(findSessionToken().getToken());
