@@ -121,7 +121,7 @@ public class CommunityController {
         return serviceResult.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.badRequest().build());
     }
 
-    @PostMapping(value = "/community/{communityId}/{nickname}", headers = { "Content-type=application/json" })
+    @PostMapping(value = "/community/{communityShortName}/{nickname}", headers = { "Content-type=application/json" })
     public ResponseEntity<CommunityDto> addUserToCommunity(
             @PathVariable("communityShortName") String communityShortName,
             @PathVariable("nickname") String nickname,

@@ -12,6 +12,13 @@
         <!-- UNDER DEVELOPMENT -->
 
         <!-- RELEASED -->
+        <release version="betoffice-boot-1.7.0" date="2026-12-22" description="Entities and DTOs. Service layer redesign">
+            <action dev="andrewinkler" type="update" date="2026-12-22">
+                Entities and DTOS.
+            </action>
+        </release>
+
+        <!-- RELEASED -->
         <release version="betoffice-boot-1.5.3" date="2026-05-31" description="Openligadb group management">
             <action dev="andrewinkler" type="update" date="2026-05-31">
                 Openligadb group management.
