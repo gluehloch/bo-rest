@@ -32,7 +32,6 @@ import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -251,8 +250,8 @@ public class AdminService {
         UserUpdateCommand command = new UserUpdateCommand(
                 true,
                 Nickname.of(partyJson.getNickname()),
-                partyJson.getName(),
                 partyJson.getSurname(),
+                partyJson.getName(),
                 partyJson.getMail(),
                 partyJson.isEmailNotificationEnabled(),
                 partyJson.getPhone());
@@ -351,7 +350,7 @@ public class AdminService {
     }
 
     /**
-     * Find all potential season members. So all users who are not member of the requested season.
+     * Find all season (default community group) members. So all users who are not member of the requested season.
      * 
      * @param  seasonId the season id
      * @return          a list of potential season members
@@ -359,7 +358,7 @@ public class AdminService {
     public List<UserProfileDto> findAllSeasonMembers(long seasonId) {
         SeasonEntity season = seasonManagerService.findSeasonById(seasonId);
         CommunityReference defaultPlayerGroup = CommunityService.defaultPlayerGroup(season.getReference());
-        Page<UserProfileDto> activatedUsers = communityService.findPotentialCommunityMembers(defaultPlayerGroup, null);
+        Set<UserProfileDto> activatedUsers = communityService.findMembers(defaultPlayerGroup);
 
         return activatedUsers.stream().toList();
     }
@@ -389,7 +388,7 @@ public class AdminService {
 
         return findAllSeasonMembers(seasonId);
     }
-    
+
     public List<GroupTypeDto> findGroupTypes() {
         return GroupTypeDtoMapper.map(masterDataManagerService.findAllGroupTypes());
     }
