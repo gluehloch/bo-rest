@@ -7,8 +7,10 @@ import java.util.TimeZone;
 
 import jakarta.annotation.PostConstruct;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
 import org.springframework.core.env.Environment;
@@ -19,10 +21,10 @@ import org.springframework.core.env.Environment;
 @SpringBootApplication(exclude = DataSourceAutoConfiguration.class, scanBasePackages = { "de.betoffice" })
 public class BetofficeBootApplication extends SpringBootServletInitializer {
 
-    private final Environment env;
+    @Autowired
+    private Environment env;
 
-    BetofficeBootApplication(Environment env) {
-        this.env = env;
+    public BetofficeBootApplication() {
     }
 
     public static void main(String[] args) {
@@ -43,6 +45,11 @@ public class BetofficeBootApplication extends SpringBootServletInitializer {
         System.out.println("Current offset: " + offset);
 
         SpringApplication.run(BetofficeBootApplication.class, args);
+    }
+
+    @Override
+    protected SpringApplicationBuilder configure(SpringApplicationBuilder application) {
+        return application.sources(BetofficeBootApplication.class);
     }
 
     @PostConstruct
