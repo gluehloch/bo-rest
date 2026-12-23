@@ -82,7 +82,7 @@ public class CommunityController {
             // @RequestHeader(BetofficeHttpConsts.HTTP_HEADER_BETOFFICE_TOKEN) String token,
             @RequestHeader(BetofficeHttpConsts.HTTP_HEADER_USER_AGENT) String userAgent) {
 
-        final Sort sort = Sort.by(Sort.Order.asc("name"), Sort.Order.desc("shortName"));
+        final Sort sort = Sort.by(Sort.Order.desc("shortName"));
         final CommunityFilter communityFilter = new CommunityFilter();
         final PageRequest pageRequest = pageParam.toPageRequest(sort);
         return ResponseEntity.ok(communityService.findCommunities(communityFilter, pageRequest));
