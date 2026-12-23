@@ -21,6 +21,7 @@ import org.springframework.core.env.Environment;
 @SpringBootApplication(exclude = DataSourceAutoConfiguration.class, scanBasePackages = { "de.betoffice" })
 public class BetofficeBootApplication extends SpringBootServletInitializer {
 
+    // Anmekung: Muss @autowired bleiben da sonst die WAR Variante nicht vom Container nicht gestartet werden kann.
     @Autowired
     private Environment env;
 

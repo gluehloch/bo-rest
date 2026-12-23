@@ -30,3 +30,6 @@ pirates
 
 # IntelliJ
 .idea
+
+# oauth propterty file
+oauth.properties
