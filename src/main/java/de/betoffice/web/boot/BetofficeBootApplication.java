@@ -10,6 +10,7 @@ import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
 import org.springframework.core.env.Environment;
@@ -18,11 +19,14 @@ import org.springframework.core.env.Environment;
  * For local development, add this parameter to the VM options: {@code -Dspring.profiles.active=dev }
  */
 @SpringBootApplication(exclude = DataSourceAutoConfiguration.class, scanBasePackages = { "de.betoffice" })
-// @ComponentScan(basePackages = { "de.betoffice" })
 public class BetofficeBootApplication extends SpringBootServletInitializer {
 
+    // Anmekung: Muss @autowired bleiben da sonst die WAR Variante nicht vom Container nicht gestartet werden kann.
     @Autowired
     private Environment env;
+
+    public BetofficeBootApplication() {
+    }
 
     public static void main(String[] args) {
         // Preferred (Java 8+)
@@ -42,6 +46,11 @@ public class BetofficeBootApplication extends SpringBootServletInitializer {
         System.out.println("Current offset: " + offset);
 
         SpringApplication.run(BetofficeBootApplication.class, args);
+    }
+
+    @Override
+    protected SpringApplicationBuilder configure(SpringApplicationBuilder application) {
+        return application.sources(BetofficeBootApplication.class);
     }
 
     @PostConstruct
