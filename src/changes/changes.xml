@@ -12,6 +12,13 @@
         <!-- UNDER DEVELOPMENT -->
 
         <!-- RELEASED -->
+        <release version="betoffice-boot-2.0.0" date="2026-12-23" description="Project simplification">
+            <action dev="andrewinkler" type="update" date="2026-12-23">
+                Simplifying the project structure (Full Spring Boot).
+            </action>
+        </release>
+
+        <!-- RELEASED -->
         <release version="betoffice-boot-1.7.0" date="2026-12-22" description="Entities and DTOs. Service layer redesign">
             <action dev="andrewinkler" type="update" date="2026-12-22">
                 Entities and DTOS.
