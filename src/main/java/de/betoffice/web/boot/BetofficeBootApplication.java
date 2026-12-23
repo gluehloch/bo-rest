@@ -7,7 +7,6 @@ import java.util.TimeZone;
 
 import jakarta.annotation.PostConstruct;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
@@ -18,11 +17,13 @@ import org.springframework.core.env.Environment;
  * For local development, add this parameter to the VM options: {@code -Dspring.profiles.active=dev }
  */
 @SpringBootApplication(exclude = DataSourceAutoConfiguration.class, scanBasePackages = { "de.betoffice" })
-// @ComponentScan(basePackages = { "de.betoffice" })
 public class BetofficeBootApplication extends SpringBootServletInitializer {
 
-    @Autowired
-    private Environment env;
+    private final Environment env;
+
+    BetofficeBootApplication(Environment env) {
+        this.env = env;
+    }
 
     public static void main(String[] args) {
         // Preferred (Java 8+)
