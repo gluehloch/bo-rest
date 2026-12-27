@@ -1,6 +1,9 @@
 # Git Repo moved!
 
-From bitbucket to GitHub:
+Run from the command line with profile 'dev':
+
 ```
-git remote set-url origin git@github.com:gluehloch/bo-rest.git
+java -jar .\betoffice-springboot-2.0.1-SNAPSHOT.war --spring.profiles.active=dev
 ```
+
+Mittels `http://localhost:7878/bo/office/ping` prüfen, ob die Anwendung korrekt gestartet wurde.
