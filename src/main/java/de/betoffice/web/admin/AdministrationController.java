@@ -292,7 +292,7 @@ public class AdministrationController {
 
     // -- user administration -------------------------------------------------
 
-    @GetMapping(value = "/user/{userId}", headers = { "Content-type=application/json" })
+    @GetMapping(value = "/user/{nickname}", headers = { "Content-type=application/json" })
     public UserProfileDto findUser(@PathVariable("nickname") String nickname) {
         return betofficeAdminService.findUser(nickname);
     }
