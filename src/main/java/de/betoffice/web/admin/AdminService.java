@@ -224,8 +224,8 @@ public class AdminService {
 
     // -- user administration -------------------------------------------------
 
-    public UserProfileDto findUser(long userId) {
-        return userService.findUser(userId);
+    public UserProfileDto findUser(String nickname) {
+        return userService.findUser(nickname);
     }
 
     public List<UserProfileDto> findUsers() {
