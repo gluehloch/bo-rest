@@ -224,8 +224,8 @@ public class AdminService {
 
     // -- user administration -------------------------------------------------
 
-    public UserProfileDto findUser(String nickname) {
-        Optional<UserProfileDto> user = userService.findUser(Nickname.of(nickname));
+    public Optional<UserProfileDto> findUser(String nickname) {
+        return userService.findUser(Nickname.of(nickname));
     }
 
     public List<UserProfileDto> findUsers() {

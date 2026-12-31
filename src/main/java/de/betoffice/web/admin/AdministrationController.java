@@ -1,6 +1,6 @@
 /*
  * ============================================================================
- * Project betoffice-jweb Copyright (c) 2015-2024 by Andre Winkler. All rights
+ * Project betoffice-jweb Copyright (c) 2015-2026 by Andre Winkler. All rights
  * reserved.
  * ============================================================================
  * GNU GENERAL PUBLIC LICENSE TERMS AND CONDITIONS FOR COPYING, DISTRIBUTION AND
@@ -71,11 +71,13 @@ import de.betoffice.web.season.BetofficeService;
 @RequestMapping("/chiefoperator")
 public class AdministrationController {
 
-    @Autowired
-    private BetofficeService betofficeService;
+    private final BetofficeService betofficeService;
+    private final AdminService betofficeAdminService;
 
-    @Autowired
-    private AdminService betofficeAdminService;
+    AdministrationController(BetofficeService betofficeService, AdminService betofficeAdminService) {
+        this.betofficeService = betofficeService;
+        this.betofficeAdminService = betofficeAdminService;
+    }
 
     // -- openligadb ----------------------------------------------------------
 
@@ -293,8 +295,8 @@ public class AdministrationController {
     // -- user administration -------------------------------------------------
 
     @GetMapping(value = "/user/{nickname}", headers = { "Content-type=application/json" })
-    public UserProfileDto findUser(@PathVariable("nickname") String nickname) {
-        return betofficeAdminService.findUser(nickname);
+    public ResponseEntity<UserProfileDto> findUser(@PathVariable("nickname") String nickname) {
+        return ResponseEntity.of( betofficeAdminService.findUser(nickname) );
     }
 
     @GetMapping(value = "/user", headers = { "Content-type=application/json" })
