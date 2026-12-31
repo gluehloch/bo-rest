@@ -296,7 +296,7 @@ public class AdministrationController {
 
     @GetMapping(value = "/user/{nickname}", headers = { "Content-type=application/json" })
     public ResponseEntity<UserProfileDto> findUser(@PathVariable("nickname") String nickname) {
-        return ResponseEntity.of( betofficeAdminService.findUser(nickname) );
+        return ResponseEntity.of(betofficeAdminService.findUser(nickname));
     }
 
     @GetMapping(value = "/user", headers = { "Content-type=application/json" })
